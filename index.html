@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IronTrack</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #111; color: #f5f5f5; }
+    .card { max-width: 520px; margin: 0 auto; background: #1c1c1e; padding: 16px; border-radius: 12px; }
+    input, button { padding: 10px; border-radius: 8px; border: 1px solid #333; font-size: 15px; }
+    input { width: 100%; box-sizing: border-box; margin-bottom: 10px; background: #2c2c2e; color: #fff; }
+    button { background: #22c55e; color: #000; font-weight: 700; cursor: pointer; width: 100%; }
+    .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2c2c2e; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+    .actions button { background: #2c2c2e; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>IronTrack</h2>
+    <input id="ejercicio" placeholder="Ejercicio (ej. Press banca)" />
+    <input id="peso" type="number" step="0.5" placeholder="Peso (kg o lb)" />
+    <input id="reps" type="number" placeholder="Repeticiones" />
+    <button onclick="guardar()">Guardar sesión</button>
+    <div id="lista"></div>
+    <div class="actions">
+      <button onclick="exportarJSON()">Exportar JSON</button>
+      <button onclick="limpiar()">Borrar todo</button>
+    </div>
+  </div>
+  <script>
+    const KEY = 'irontrack_logs_v1';
+    const leer = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+    const escribir = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+    function render() {
+      const lista = document.getElementById('lista');
+      const rows = leer();
+      lista.innerHTML = rows.map(r => `<div class="row"><span>${r.ejercicio}</span><span>${r.peso} x ${r.reps} · ${r.fecha}</span></div>`).join('');
+    }
+    function guardar() {
+      const ejercicio = document.getElementById('ejercicio').value.trim();
+      const peso = document.getElementById('peso').value;
+      const reps = document.getElementById('reps').value;
+      if (!ejercicio || !peso || !reps) return;
+      const rows = leer();
+      rows.unshift({ ejercicio, peso, reps, fecha: new Date().toLocaleDateString() });
+      escribir(rows);
+      document.getElementById('ejercicio').value = '';
+      document.getElementById('peso').value = '';
+      document.getElementById('reps').value = '';
+      render();
+    }
+    function exportarJSON() {
+      const blob = new Blob([localStorage.getItem(KEY) || '[]'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'irontrack-backup.json';
+      a.click();
+    }
+    function limpiar() {
+      if (!confirm('¿Borrar todos los registros?')) return;
+      localStorage.removeItem(KEY);
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>
